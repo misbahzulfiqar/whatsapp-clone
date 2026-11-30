@@ -18,6 +18,7 @@ const { initializeSockets } = require("./sockets");
 const server = http.createServer(app);
 
 const io = new Server(server, {
+  path: "/api/index/socket.io",
   cors: {
     origin: env.clientUrl,
     credentials: true,

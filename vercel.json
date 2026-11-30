@@ -3,7 +3,7 @@
   "buildCommand": "npm install --prefix client --include=dev --production=false && npm --prefix client run build",
   "outputDirectory": "client/dist",
   "rewrites": [
-    { "source": "/api/((?!index/).*)", "destination": "/api/index" },
+    { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/uploads/(.*)", "destination": "/api/index" },
     { "source": "/((?!api/|uploads/).*)", "destination": "/index.html" }
   ]
