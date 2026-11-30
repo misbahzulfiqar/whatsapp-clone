@@ -2,6 +2,20 @@ const User = require("../models/User");
 const userService = require("../services/user.service");
 const { publicUser } = require("../services/auth.service");
 
+function isStoredImage(url) {
+  if (url.startsWith("/uploads/image/")) return true;
+
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname.endsWith(".blob.vercel-storage.com")
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function getProfile(req, res, next) {
   try {
     res.status(501).json({
@@ -35,7 +49,7 @@ async function updateProfile(req, res, next) {
 
     if (typeof req.body.profileImage === "string") {
       const profileImage = req.body.profileImage.trim();
-      if (profileImage && !profileImage.startsWith("/uploads/image/")) {
+      if (profileImage && !isStoredImage(profileImage)) {
         return res.status(400).json({
           success: false,
           message: "Profile photo must be an uploaded image",

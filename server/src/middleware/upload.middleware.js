@@ -3,8 +3,9 @@ const path = require("path");
 const multer = require("multer");
 
 const uploadsRoot = path.join(__dirname, "../../uploads");
+const onVercel = Boolean(process.env.VERCEL);
 
-if (!fs.existsSync(uploadsRoot)) {
+if (!onVercel && !fs.existsSync(uploadsRoot)) {
   fs.mkdirSync(uploadsRoot, { recursive: true });
 }
 
@@ -40,7 +41,7 @@ function getAttachmentType(mimeType) {
   return "document";
 }
 
-const storage = multer.diskStorage({
+const diskStorage = multer.diskStorage({
   destination(req, file, cb) {
     const type = getAttachmentType(file.mimetype);
     const folder = path.join(uploadsRoot, type);
@@ -57,6 +58,8 @@ const storage = multer.diskStorage({
   },
 });
 
+const storage = onVercel ? multer.memoryStorage() : diskStorage;
+
 function fileFilter(req, file, cb) {
   if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
     const error = new Error(
@@ -72,7 +75,7 @@ const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 25 * 1024 * 1024, // 25MB
+    fileSize: onVercel ? 4 * 1024 * 1024 : 25 * 1024 * 1024,
   },
 });
 

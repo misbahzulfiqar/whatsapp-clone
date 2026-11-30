@@ -1,5 +1,25 @@
 const path = require("path");
+const { put } = require("@vercel/blob");
 const { getAttachmentType, uploadsRoot } = require("../middleware/upload.middleware");
+
+async function saveToBlob(file, type) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    const error = new Error(
+      "Photo storage is not connected. Create a Blob store in the Vercel project, then upload again."
+    );
+    error.statusCode = 500;
+    throw error;
+  }
+
+  const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const blob = await put(`${type}/${Date.now()}-${safeName}`, file.buffer, {
+    access: "public",
+    contentType: file.mimetype,
+    addRandomSuffix: true,
+  });
+
+  return blob.url;
+}
 
 async function uploadFile(req, res, next) {
   try {
@@ -11,13 +31,15 @@ async function uploadFile(req, res, next) {
     }
 
     const type = getAttachmentType(req.file.mimetype);
-    const relativeUrl = `/uploads/${type}/${req.file.filename}`;
+    const url = req.file.buffer
+      ? await saveToBlob(req.file, type)
+      : `/uploads/${type}/${req.file.filename}`;
 
     res.status(201).json({
       success: true,
       data: {
         type,
-        url: relativeUrl,
+        url,
         fileName: req.file.originalname,
         mimeType: req.file.mimetype,
         size: req.file.size,
