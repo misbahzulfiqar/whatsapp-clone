@@ -27,7 +27,7 @@ app.use((req, res, next) => {
       if (!res.headersSent) {
         res.status(500).json({
           success: false,
-          message: "Server failed to start",
+          message: error?.message || "Server failed to start",
         });
       }
     });

@@ -1,7 +1,7 @@
 import apiClient from "./client";
+import { getSocketOrigin } from "./origin";
 
-const API_ORIGIN =
-  import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
+const API_ORIGIN = getSocketOrigin();
 
 export function getUploadUrl(relativePath) {
   if (!relativePath) return "";

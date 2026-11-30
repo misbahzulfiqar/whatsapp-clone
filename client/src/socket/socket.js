@@ -1,6 +1,7 @@
 import { io } from "socket.io-client";
+import { getSocketOrigin } from "../api/origin";
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
+const SOCKET_URL = getSocketOrigin();
 const isLocal =
   SOCKET_URL.includes("localhost") || SOCKET_URL.includes("127.0.0.1");
 
