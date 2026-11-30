@@ -1,6 +1,6 @@
 require("dotenv").config();
 
-const requiredEnvVars = ["PORT", "CLIENT_URL", "MONGODB_URI", "JWT_SECRET"];
+const requiredEnvVars = ["CLIENT_URL", "MONGODB_URI", "JWT_SECRET"];
 
 for (const key of requiredEnvVars) {
   if (!process.env[key]) {
