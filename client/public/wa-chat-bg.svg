@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <g fill="none" stroke="#c9c0b5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.55">
+    <!-- cloud -->
+    <path d="M42 48c6-10 22-10 28 0 8-2 16 4 14 12H36c-4-8 0-14 6-12z"/>
+    <!-- bulb -->
+    <path d="M98 36c8 0 14 6 14 14 0 6-3 10-6 12v6h-16v-6c-3-2-6-6-6-12 0-8 6-14 14-14z"/>
+    <path d="M92 74h12M94 80h8"/>
+    <!-- music note -->
+    <path d="M150 40v34M150 40l22 6v28"/>
+    <circle cx="144" cy="74" r="8"/>
+    <circle cx="166" cy="68" r="8"/>
+    <!-- phone -->
+    <rect x="210" y="34" width="22" height="38" rx="4"/>
+    <path d="M216 66h10"/>
+    <!-- plane -->
+    <path d="M268 42l36 14-36 14 8-14-8-14z"/>
+    <!-- cup -->
+    <path d="M40 120h28v18c0 8-6 14-14 14s-14-6-14-14v-18z"/>
+    <path d="M68 126h8c4 0 8 4 8 8s-4 8-8 8h-8"/>
+    <!-- key -->
+    <circle cx="120" cy="132" r="10"/>
+    <path d="M128 132h28M148 132v8M156 132v6"/>
+    <!-- balloon -->
+    <path d="M200 118c10 0 18 10 14 20-4 8-14 14-14 14s-10-6-14-14c-4-10 4-20 14-20z"/>
+    <path d="M200 152v14"/>
+    <!-- football -->
+    <circle cx="270" cy="136" r="16"/>
+    <path d="M270 120v32M254 136h32M260 126l20 20M260 146l20-20"/>
+    <!-- heart -->
+    <path d="M48 210c0-8 6-14 14-14 4 0 8 2 10 6 2-4 6-6 10-6 8 0 14 6 14 14 0 14-24 28-24 28S48 224 48 210z"/>
+    <!-- camera -->
+    <rect x="110" y="198" width="36" height="26" rx="4"/>
+    <circle cx="128" cy="211" r="8"/>
+    <path d="M118 198l4-6h12l4 6"/>
+    <!-- leaf -->
+    <path d="M190 200c24 4 36 24 28 40-16 4-36-12-40-28 4-6 8-10 12-12z"/>
+    <!-- bell -->
+    <path d="M260 204c0-10 8-18 18-18s18 8 18 18v16H260v-16z"/>
+    <path d="M254 220h48M278 238a6 6 0 0 1-12 0"/>
+    <!-- smile -->
+    <circle cx="60" cy="280" r="16"/>
+    <path d="M52 276h0M68 276h0M52 286c4 4 12 4 16 0" stroke-width="1.6"/>
+    <!-- star -->
+    <path d="M128 268l4 10h10l-8 6 3 10-9-6-9 6 3-10-8-6h10z"/>
+    <!-- umbrella -->
+    <path d="M200 268c16 0 28 8 28 8H172s12-8 28-8z"/>
+    <path d="M200 276v22a6 6 0 0 0 10 4"/>
+    <!-- pacman-ish -->
+    <path d="M268 280a16 16 0 1 0 0 0.1L268 280l14-8z"/>
+  </g>
+</svg>
