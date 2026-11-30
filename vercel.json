@@ -1,6 +1,6 @@
 {
-  "installCommand": "npm install --prefix server --omit=dev && npm install --prefix client --include=dev",
-  "buildCommand": "npm install --prefix client --include=dev && npm --prefix client run build",
+  "installCommand": "npm install --prefix server --omit=dev && npm install --prefix client --include=dev --production=false",
+  "buildCommand": "npm install --prefix client --include=dev --production=false && npm --prefix client run build",
   "outputDirectory": "client/dist",
   "rewrites": [
     { "source": "/api/((?!index/).*)", "destination": "/api/index" },
