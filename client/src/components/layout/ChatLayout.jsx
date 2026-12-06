@@ -78,10 +78,6 @@ function ChatLayout({
         }
         unreadCount={unreadCount}
         onOpenMedia={() => setShowMedia(true)}
-        onOpenArchived={() => {
-          handleChangeView("chats");
-          setFilter("archived");
-        }}
       />
 
       {activeView === "chats" && (

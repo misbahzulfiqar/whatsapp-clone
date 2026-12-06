@@ -1,6 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Archive, Bell, BellOff, ChevronDown, Pin, ShieldBan } from "lucide-react";
+import {
+  Archive,
+  Ban,
+  ChevronDown,
+  Heart,
+  ListPlus,
+  MessageSquareDot,
+  MinusCircle,
+  Pin,
+  Trash2,
+  VolumeX,
+} from "lucide-react";
 import {
   listConversations,
   updateConversationSettings,
@@ -147,6 +158,8 @@ function ConversationList({
 }) {
   const [conversations, setConversations] = useState([]);
   const [menu, setMenu] = useState(null);
+  const [submenu, setSubmenu] = useState(null);
+  const menuRef = useRef(null);
 
   async function loadConversations() {
     try {
@@ -172,12 +185,20 @@ function ConversationList({
   }, []);
 
   useEffect(() => {
-    function closeMenu() {
-      setMenu(null);
+    if (!menu) {
+      setSubmenu(null);
+      return undefined;
     }
-    window.addEventListener("click", closeMenu);
-    return () => window.removeEventListener("click", closeMenu);
-  }, []);
+
+    function closeMenu(event) {
+      if (menuRef.current?.contains(event.target)) return;
+      setMenu(null);
+      setSubmenu(null);
+    }
+
+    window.addEventListener("mousedown", closeMenu);
+    return () => window.removeEventListener("mousedown", closeMenu);
+  }, [menu]);
 
   const visibleConversations = useMemo(() => {
     if (listFilter === "archived") {
@@ -205,20 +226,46 @@ function ConversationList({
   function openMenu(event, conversation) {
     event.preventDefault();
     event.stopPropagation();
-    const menuWidth = 248;
-    const menuHeight = conversation.type === "private" ? 210 : 168;
-    const x = Math.min(event.clientX, window.innerWidth - menuWidth - 8);
+    const menuWidth = 236;
+    const submenuWidth = 160;
+    const menuHeight = 360;
+    const preferRight = event.clientX + menuWidth + submenuWidth + 8 < window.innerWidth;
+    const x = preferRight
+      ? Math.min(event.clientX, window.innerWidth - menuWidth - 8)
+      : Math.max(8, Math.min(event.clientX, window.innerWidth - menuWidth - 8));
     const y =
       event.clientY + menuHeight > window.innerHeight - 8
         ? Math.max(8, event.clientY - menuHeight)
         : event.clientY;
-    setMenu({ id: conversation.id, x, y });
+    setSubmenu(null);
+    setMenu({
+      id: conversation.id,
+      x,
+      y,
+      submenuSide: preferRight ? "right" : "left",
+    });
+  }
+
+  function closeMenu() {
+    setMenu(null);
+    setSubmenu(null);
+  }
+
+  function markUnread(conversation) {
+    setConversations((prev) =>
+      prev.map((item) =>
+        String(item.id) === String(conversation.id)
+          ? { ...item, unreadCount: Math.max(1, item.unreadCount || 0) }
+          : item
+      )
+    );
+    closeMenu();
   }
 
   async function handleBlock(event, conversation) {
     event.stopPropagation();
     event.preventDefault();
-    setMenu(null);
+    closeMenu();
     const userId = conversation.participant?.id;
     if (!userId) return;
     try {
@@ -231,7 +278,7 @@ function ConversationList({
   async function handleSetting(event, conversation, settings) {
     event.stopPropagation();
     event.preventDefault();
-    setMenu(null);
+    closeMenu();
 
     try {
       const res = await updateConversationSettings(conversation.id, settings);
@@ -354,58 +401,197 @@ function ConversationList({
 
       {openConversation
         ? createPortal(
-        <div
-          className="wa-row-menu"
-          style={{ left: menu.x, top: menu.y }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <button
-            type="button"
-            onClick={(e) =>
-              handleSetting(e, openConversation, {
-                archived: !openConversation.archived,
-              })
-            }
-          >
-            <Archive size={20} strokeWidth={1.75} />
-            {openConversation.archived ? "Unarchive chat" : "Archive chat"}
-          </button>
-          <button
-            type="button"
-            onClick={(e) =>
-              handleSetting(e, openConversation, {
-                muted: !openConversation.muted,
-              })
-            }
-          >
-            {openConversation.muted ? (
-              <Bell size={20} strokeWidth={1.75} />
-            ) : (
-              <BellOff size={20} strokeWidth={1.75} />
-            )}
-            {openConversation.muted ? "Unmute" : "Mute notifications"}
-          </button>
-          <button
-            type="button"
-            onClick={(e) =>
-              handleSetting(e, openConversation, {
-                pinned: !openConversation.pinned,
-              })
-            }
-          >
-            <Pin size={20} strokeWidth={1.75} />
-            {openConversation.pinned ? "Unpin chat" : "Pin chat"}
-          </button>
-          {openConversation.type !== "group" && openConversation.participant?.id ? (
-            <>
-              <div className="wa-row-menu-divider" />
-              <button type="button" onClick={(e) => handleBlock(e, openConversation)}>
-                <ShieldBan size={20} strokeWidth={1.75} />
-                Block
-              </button>
-            </>
-          ) : null}
-        </div>,
+            <div
+              ref={menuRef}
+              className="wa-row-menu"
+              style={{ left: menu.x, top: menu.y }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="wa-row-menu-panel" role="menu">
+                <button
+                  type="button"
+                  className="wa-row-menu-item"
+                  onMouseEnter={() => setSubmenu(null)}
+                  onClick={(e) =>
+                    handleSetting(e, openConversation, {
+                      archived: !openConversation.archived,
+                    })
+                  }
+                >
+                  <Archive size={18} strokeWidth={1.75} />
+                  <span>
+                    {openConversation.archived ? "Unarchive chat" : "Archive chat"}
+                  </span>
+                </button>
+
+                {openConversation.muted ? (
+                  <button
+                    type="button"
+                    className="wa-row-menu-item"
+                    onMouseEnter={() => setSubmenu(null)}
+                    onClick={(e) =>
+                      handleSetting(e, openConversation, { muted: false })
+                    }
+                  >
+                    <VolumeX size={18} strokeWidth={1.75} />
+                    <span>Unmute notifications</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={`wa-row-menu-item${
+                      submenu === "mute" ? " is-open" : ""
+                    }`}
+                    onMouseEnter={() => setSubmenu("mute")}
+                    onClick={() =>
+                      setSubmenu((value) => (value === "mute" ? null : "mute"))
+                    }
+                  >
+                    <VolumeX size={18} strokeWidth={1.75} />
+                    <span>Mute notifications</span>
+                    <span className="wa-row-menu-caret">›</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="wa-row-menu-item"
+                  onMouseEnter={() => setSubmenu(null)}
+                  onClick={(e) =>
+                    handleSetting(e, openConversation, {
+                      pinned: !openConversation.pinned,
+                    })
+                  }
+                >
+                  <Pin size={18} strokeWidth={1.75} />
+                  <span>
+                    {openConversation.pinned ? "Unpin chat" : "Pin chat"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="wa-row-menu-item"
+                  onMouseEnter={() => setSubmenu(null)}
+                  onClick={() => markUnread(openConversation)}
+                >
+                  <MessageSquareDot size={18} strokeWidth={1.75} />
+                  <span>Mark as unread</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="wa-row-menu-item"
+                  onMouseEnter={() => setSubmenu(null)}
+                  onClick={(e) =>
+                    handleSetting(e, openConversation, { pinned: true })
+                  }
+                >
+                  <Heart size={18} strokeWidth={1.75} />
+                  <span>Add to Favorites</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`wa-row-menu-item${
+                    submenu === "list" ? " is-open" : ""
+                  }`}
+                  onMouseEnter={() => setSubmenu("list")}
+                  onClick={() =>
+                    setSubmenu((value) => (value === "list" ? null : "list"))
+                  }
+                >
+                  <ListPlus size={18} strokeWidth={1.75} />
+                  <span>Add to list</span>
+                  <span className="wa-row-menu-caret">›</span>
+                </button>
+
+                <div className="wa-row-menu-divider" />
+
+                {openConversation.type !== "group" &&
+                openConversation.participant?.id ? (
+                  <button
+                    type="button"
+                    className="wa-row-menu-item"
+                    onMouseEnter={() => setSubmenu(null)}
+                    onClick={(e) => handleBlock(e, openConversation)}
+                  >
+                    <Ban size={18} strokeWidth={1.75} />
+                    <span>Block</span>
+                  </button>
+                ) : null}
+
+                <button
+                  type="button"
+                  className="wa-row-menu-item"
+                  onMouseEnter={() => setSubmenu(null)}
+                  onClick={() => closeMenu()}
+                >
+                  <MinusCircle size={18} strokeWidth={1.75} />
+                  <span>Clear chat</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="wa-row-menu-item is-danger"
+                  onMouseEnter={() => setSubmenu(null)}
+                  onClick={() => closeMenu()}
+                >
+                  <Trash2 size={18} strokeWidth={1.75} />
+                  <span>Delete chat</span>
+                </button>
+              </div>
+
+              {submenu === "mute" ? (
+                <div
+                  className={`wa-row-submenu wa-row-submenu--mute${
+                    menu.submenuSide === "left" ? " is-left" : ""
+                  }`}
+                  role="menu"
+                  onMouseEnter={() => setSubmenu("mute")}
+                >
+                  <button
+                    type="button"
+                    onClick={(e) =>
+                      handleSetting(e, openConversation, { muted: true })
+                    }
+                  >
+                    8 hours
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) =>
+                      handleSetting(e, openConversation, { muted: true })
+                    }
+                  >
+                    1 week
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) =>
+                      handleSetting(e, openConversation, { muted: true })
+                    }
+                  >
+                    Always
+                  </button>
+                </div>
+              ) : null}
+
+              {submenu === "list" ? (
+                <div
+                  className={`wa-row-submenu wa-row-submenu--list${
+                    menu.submenuSide === "left" ? " is-left" : ""
+                  }`}
+                  role="menu"
+                  onMouseEnter={() => setSubmenu("list")}
+                >
+                  <button type="button" onClick={() => closeMenu()}>
+                    <span className="wa-row-submenu-plus">+</span>
+                    New list
+                  </button>
+                </div>
+              ) : null}
+            </div>,
             document.body
           )
         : null}

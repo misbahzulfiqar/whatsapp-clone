@@ -1,11 +1,9 @@
 import {
-  IconArchive,
   IconCalls,
   IconChannels,
   IconChats,
   IconCommunities,
   IconMedia,
-  IconSettings,
   IconStatus,
   getInitials,
 } from "../ui/WaIcons";
@@ -17,14 +15,13 @@ function NavRail({
   onChangeView,
   unreadCount = 0,
   onOpenMedia,
-  onOpenArchived,
 }) {
   const user = useAuthStore((state) => state.user);
 
   const topItems = [
     { id: "chats", label: "Chats", icon: IconChats, badge: unreadCount },
     { id: "calls", label: "Calls", icon: IconCalls },
-    { id: "status", label: "Status", icon: IconStatus },
+    { id: "status", label: "Status", icon: IconStatus, dot: true },
     { id: "channels", label: "Channels", icon: IconChannels },
     { id: "communities", label: "Communities", icon: IconCommunities },
   ];
@@ -38,9 +35,7 @@ function NavRail({
             <button
               key={item.id}
               type="button"
-              className={`wa-rail-btn${activeView === item.id ? " is-active" : ""}${
-                item.id === "chats" ? " wa-rail-btn--chats" : ""
-              }${item.id === "communities" ? " wa-rail-btn--communities" : ""}`}
+              className={`wa-rail-btn${activeView === item.id ? " is-active" : ""}`}
               aria-label={
                 item.badge > 0
                   ? `${item.label}, ${item.badge} unread chats`
@@ -55,6 +50,9 @@ function NavRail({
                   {item.badge > 99 ? "99+" : item.badge}
                 </span>
               ) : null}
+              {item.dot && !(item.badge > 0) ? (
+                <span className="wa-rail-dot" aria-hidden="true" />
+              ) : null}
             </button>
           );
         })}
@@ -64,29 +62,11 @@ function NavRail({
         <button
           type="button"
           className="wa-rail-btn"
-          aria-label="Archived"
-          title="Archived"
-          onClick={() => onOpenArchived?.()}
-        >
-          <IconArchive />
-        </button>
-        <button
-          type="button"
-          className="wa-rail-btn"
-          aria-label="Media library"
+          aria-label="Media"
           title="Media"
           onClick={() => onOpenMedia?.()}
         >
           <IconMedia />
-        </button>
-        <button
-          type="button"
-          className="wa-rail-btn"
-          aria-label="Settings"
-          title="Settings"
-          onClick={() => onChangeView?.("settings")}
-        >
-          <IconSettings />
         </button>
         <button
           type="button"
